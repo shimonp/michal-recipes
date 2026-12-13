@@ -50,6 +50,7 @@ export function CookbookBrowser({ recipes }: CookbookBrowserProps) {
   );
   const [quickOnly, setQuickOnly] = useState(false);
   const [makeAheadOnly, setMakeAheadOnly] = useState(false);
+  const [vegetarianOnly, setVegetarianOnly] = useState(false);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>("book");
   const [favorites, setFavorites] = useState<string[]>([]);
@@ -130,6 +131,12 @@ export function CookbookBrowser({ recipes }: CookbookBrowserProps) {
       ) {
         return false;
       }
+      if (
+        vegetarianOnly &&
+        !recipe.tags.some((t) => t.toLowerCase() === "vegetarian")
+      ) {
+        return false;
+      }
       if (favoritesOnly && !favorites.includes(recipe.id)) {
         return false;
       }
@@ -169,6 +176,7 @@ export function CookbookBrowser({ recipes }: CookbookBrowserProps) {
     selectedCategory,
     quickOnly,
     makeAheadOnly,
+    vegetarianOnly,
     favoritesOnly,
     favorites,
     sortBy,
@@ -179,6 +187,7 @@ export function CookbookBrowser({ recipes }: CookbookBrowserProps) {
     selectedCategory !== "All" ||
     quickOnly ||
     makeAheadOnly ||
+    vegetarianOnly ||
     favoritesOnly;
 
   const resetAllFilters = () => {
@@ -186,6 +195,7 @@ export function CookbookBrowser({ recipes }: CookbookBrowserProps) {
     setSelectedCategory("All");
     setQuickOnly(false);
     setMakeAheadOnly(false);
+    setVegetarianOnly(false);
     setFavoritesOnly(false);
   };
 
@@ -366,6 +376,19 @@ export function CookbookBrowser({ recipes }: CookbookBrowserProps) {
 
               <button
                 type="button"
+                onClick={() => setVegetarianOnly((v) => !v)}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                  vegetarianOnly
+                    ? "border-emerald-600 bg-emerald-50 text-emerald-800"
+                    : "border-cream-300 bg-white text-navy-700 hover:bg-cream-100"
+                }`}
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>Vegetarian</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setFavoritesOnly((v) => !v)}
                 className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition ${
                   favoritesOnly
@@ -515,10 +538,9 @@ export function CookbookBrowser({ recipes }: CookbookBrowserProps) {
             <p className="mt-1 text-xs text-white/60">
               Digitized from{" "}
               <span className="text-saffron-400">
-                2.0 Our Family Recipe Book (Est. 2017)
+                The Stepanov&apos;s Family Recipe Books (Est. 2017)
               </span>{" "}
-              · Upcoming book chapters: Dressings &amp; Sauces, Soups, and
-              Drinks.
+              · {recipes.length} family recipes across 6 chapters.
             </p>
           </div>
           <p className="text-xs text-white/50">

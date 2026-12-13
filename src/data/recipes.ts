@@ -1,4 +1,12 @@
-export type Category = "Appetizers" | "Salads" | "Mains" | "Desserts";
+import { BOOK2_RECIPES } from "./recipes-book2";
+
+export type Category =
+  | "Appetizers"
+  | "Salads"
+  | "Dressings & Sauces"
+  | "Soups"
+  | "Mains"
+  | "Desserts";
 
 export interface IngredientGroup {
   title?: string;
@@ -33,24 +41,28 @@ export interface Recipe {
 export const CATEGORIES: Category[] = [
   "Appetizers",
   "Salads",
+  "Dressings & Sauces",
+  "Soups",
   "Mains",
   "Desserts",
 ];
 
 export const POPULAR_INGREDIENTS = [
   "Garlic",
-  "Potatoes",
-  "Chocolate",
-  "Butter",
   "Chicken",
-  "Cinnamon",
+  "Potatoes",
+  "Salmon",
+  "Shrimp",
+  "Beef",
+  "Mushrooms",
+  "Chocolate",
+  "Banana",
+  "Honey",
+  "Cabbage",
   "Saffron",
-  "Puff Pastry",
-  "Vanilla",
-  "Onion",
 ];
 
-export const RECIPES: Recipe[] = [
+const BOOK1_RECIPES: Recipe[] = [
   {
     id: "artisan-bread",
     slug: "artisan-bread",
@@ -805,6 +817,8 @@ export const RECIPES: Recipe[] = [
     ],
   },
 ];
+
+export const RECIPES: Recipe[] = [...BOOK1_RECIPES, ...BOOK2_RECIPES];
 
 export function getRecipeBySlug(slug: string): Recipe | undefined {
   return RECIPES.find((r) => r.slug === slug);

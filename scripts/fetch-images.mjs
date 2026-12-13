@@ -2,27 +2,133 @@ import fs from "node:fs";
 import path from "node:path";
 
 const IMAGES_DIR = path.join(process.cwd(), "public", "images", "recipes");
-const BASE_URL =
-  "https://raw.githubusercontent.com/shimonp/stepanov-recipes/main/public/images/recipes";
+const REPO_RAW =
+  "https://raw.githubusercontent.com/shimonp/stepanov-recipes/main";
+const BASE_URL = `${REPO_RAW}/public/images/recipes`;
+
+const BOOK2_PATH = path.join(process.cwd(), "src", "data", "recipes-book2.ts");
+if (!fs.existsSync(BOOK2_PATH)) {
+  console.log("Fetching src/data/recipes-book2.ts for build...");
+  fs.mkdirSync(path.dirname(BOOK2_PATH), { recursive: true });
+  const res = await fetch(`${REPO_RAW}/src/data/recipes-book2.ts`);
+  if (!res.ok) {
+    throw new Error(`Failed to fetch recipes-book2.ts: ${res.status}`);
+  }
+  fs.writeFileSync(BOOK2_PATH, await res.text(), "utf8");
+}
 
 const FILES = [
+  "air-fryer-onion-bhaji.jpg",
+  "air-fryer-plantain-chips.jpg",
+  "air-fryer-sufganiyot.jpg",
+  "almond-oat-banana-pancakes.jpg",
   "artisan-bread.jpg",
+  "babushkas-orange-soup.jpg",
+  "baked-lemon-salmon.jpg",
+  "baked-salmon-and-shrimp.jpg",
+  "banana-bread.jpg",
+  "banana-oatmeal-healthy-cookies.jpg",
+  "banana-paffins.jpg",
   "banana-pancakes.jpg",
+  "beef-liver-and-onions.jpg",
+  "beet-salad.jpg",
+  "borscht.jpg",
   "bourekas-fold-guide.jpg",
   "bourekas.jpg",
+  "broccoli-cheddar-soup.jpg",
   "brownie.jpg",
+  "bulgogi-beef.jpg",
+  "bundt-coffee-cake.jpg",
+  "butternut-squash-fries.jpg",
   "caprese-style-salad.jpg",
+  "carrot-salad.jpg",
+  "challah.jpg",
+  "chebureki.jpg",
+  "cheesy-cauliflower.jpg",
+  "chicken-fried-rice.jpg",
+  "chicken-schnitzel.jpg",
+  "chicken-stock-bouillon.jpg",
+  "chinese-cashew-chicken.jpg",
   "chocolate-chip-cookies.jpg",
+  "couscous.jpg",
+  "crab-cakes.jpg",
+  "creamy-coleslaw.jpg",
+  "crispy-garlic-potatoes.jpg",
+  "egg-salad.jpg",
+  "eggplant-lasagna.jpg",
+  "extra-crispy-chicken-wings.jpg",
+  "falafel.jpg",
+  "fluffy-kefir-pancakes.jpg",
+  "garlic-aioli.jpg",
+  "garlic-alfredo-spaghetti-squash.jpg",
+  "garlic-scapes-stir-fry.jpg",
+  "garlic-spread-for-pita.jpg",
   "garlic-turmeric-rice.jpg",
   "granola-bars.jpg",
+  "green-beans.jpg",
+  "guacamole-shrimp-wonton-cups.jpg",
+  "homemade-thin-crust-pizza.jpg",
+  "honey-garlic-chicken.jpg",
+  "honey-garlic-salmon.jpg",
   "ice-cream.jpg",
+  "ilyas-shish-kabobs.jpg",
+  "japanese-wafu-dressing.jpg",
+  "keto-cheesecakes.jpg",
+  "king-oyster-mushrooms.jpg",
+  "korean-beef-rolls-bulgogi.jpg",
+  "korean-carrot-salad.jpg",
+  "low-fodmap-blueberry-pancakes.jpg",
+  "macaroni-salad.jpg",
+  "marinara-sauce.jpg",
+  "mediterranean-salad-dressing.jpg",
+  "medovik-cake.jpg",
   "middle-eastern-garlic-potatoes.jpg",
+  "mini-brownie-bites.jpg",
+  "mongolian-beef.jpg",
+  "mongolian-chicken.jpg",
+  "no-bake-peanut-butter-balls.jpg",
+  "octopus-with-potatoes.jpg",
   "one-pan-chicken-and-couscous.jpg",
+  "one-pan-chicken-and-potatoes.jpg",
+  "one-pan-chicken-and-wild-rice.jpg",
+  "pad-thai.jpg",
+  "pan-fried-potatoes.jpg",
+  "papas-famous-olivier-salad.jpg",
+  "papas-oatmeal.jpg",
+  "pelmeni.jpg",
   "persian-beef-lula-kebab.jpg",
+  "poppy-seed-filling.jpg",
+  "poppy-seed-rolls.jpg",
   "potato-latkes.jpg",
+  "potato-salad.jpg",
+  "quick-pickled-cabbage.jpg",
+  "roasted-potatoes.jpg",
+  "roasted-vegetables.jpg",
+  "salted-salmon.jpg",
+  "scallop-potatoes-with-white-fish.jpg",
+  "sea-salt-king-prawns.jpg",
+  "seafood-pilaf.jpg",
+  "seafood-stuffed-mushrooms.jpg",
+  "shakshuka.jpg",
+  "shepherds-pie.jpg",
+  "shrimp-alfredo-low-fodmap.jpg",
+  "shrimp-cakes.jpg",
+  "signature-oatmeal-raisin-cookies.jpg",
   "soft-gingerbread-cookies.jpg",
+  "spicy-garlic-aioli.jpg",
+  "spicy-peanut-sauce.jpg",
   "spinach-artichoke-dip.jpg",
+  "stuffed-chicken-parmesan.jpg",
+  "stuffed-peppers.jpg",
+  "stuffed-zucchini-boats.jpg",
   "sufganiyot.jpg",
+  "sugar-free-blueberry-muffins.jpg",
+  "super-soft-thick-chocolate-chip-cookies.jpg",
+  "sushi-rice-bowl-with-salmon.jpg",
+  "syrniki.jpg",
+  "thick-crunchy-soft-chocolate-chip-cookies.jpg",
+  "vareniki.jpg",
+  "veal-scallopini.jpg"
 ];
 
 fs.mkdirSync(IMAGES_DIR, { recursive: true });
@@ -30,21 +136,25 @@ fs.mkdirSync(IMAGES_DIR, { recursive: true });
 const missing = FILES.filter((f) => !fs.existsSync(path.join(IMAGES_DIR, f)));
 
 if (missing.length === 0) {
-  console.log("All 17 recipe images already present locally.");
+  console.log(`All ${FILES.length} recipe images already present locally.`);
   process.exit(0);
 }
 
 console.log(`Fetching ${missing.length} recipe image(s) for build...`);
 
-await Promise.all(
-  missing.map(async (filename) => {
-    const res = await fetch(`${BASE_URL}/${filename}`);
-    if (!res.ok) {
-      throw new Error(`Failed to fetch ${filename}: ${res.status}`);
-    }
-    const buf = Buffer.from(await res.arrayBuffer());
-    fs.writeFileSync(path.join(IMAGES_DIR, filename), buf);
-  })
-);
+const BATCH = 15;
+for (let i = 0; i < missing.length; i += BATCH) {
+  const chunk = missing.slice(i, i + BATCH);
+  await Promise.all(
+    chunk.map(async (filename) => {
+      const res = await fetch(`${BASE_URL}/${filename}`);
+      if (!res.ok) {
+        throw new Error(`Failed to fetch ${filename}: ${res.status}`);
+      }
+      const buf = Buffer.from(await res.arrayBuffer());
+      fs.writeFileSync(path.join(IMAGES_DIR, filename), buf);
+    })
+  );
+}
 
 console.log(`Fetched ${missing.length} recipe image(s) successfully.`);
