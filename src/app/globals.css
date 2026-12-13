@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+
+  --color-navy-950: #182330;
+  --color-navy-900: #223042;
+  --color-navy-800: #2B3B4E;
+  --color-navy-700: #394D65;
+
+  --color-saffron-400: #F4D35E;
+  --color-saffron-500: #E5BC38;
+  --color-saffron-600: #C69B19;
+
+  --color-cream-50: #FCFBF8;
+  --color-cream-100: #F6F2E9;
+  --color-cream-200: #EAE3D5;
+  --color-cream-300: #DDD3C0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-cream-50);
+  color: #1F2630;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-cream-100);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-cream-300);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #B8AC97;
+}
+
+/* Clean print stylesheet for recipe cards */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-clean-card {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  img {
+    max-height: 220px !important;
+    object-fit: cover !important;
+    break-inside: avoid;
+  }
+
+  li,
+  section {
+    break-inside: avoid;
+  }
+}
