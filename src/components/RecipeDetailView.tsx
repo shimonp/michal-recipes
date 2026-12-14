@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -13,30 +14,42 @@ import {
   Flame,
   Heart,
   Lightbulb,
+  Pencil,
   Printer,
   RotateCcw,
   Users,
 } from "lucide-react";
-import { type Recipe } from "@/data/recipes";
+import type { MergedRecipe } from "@/lib/recipe-store";
 import { scaleIngredient } from "@/lib/scale";
+import { useEditAuth } from "@/components/EditAuthContext";
+import { RecipeEditorModal } from "@/components/RecipeEditorModal";
 
 interface RecipeDetailViewProps {
-  recipe: Recipe;
-  prevRecipe: Recipe | null;
-  nextRecipe: Recipe | null;
-  relatedRecipes: Recipe[];
+  recipe: MergedRecipe;
+  prevRecipe: MergedRecipe | null;
+  nextRecipe: MergedRecipe | null;
+  relatedRecipes: MergedRecipe[];
 }
 
 const FAVORITES_KEY = "stepanov_recipes_favorites_v1";
 const MULTIPLIERS = [0.5, 1, 2, 3] as const;
 
 export function RecipeDetailView({
-  recipe,
+  recipe: initialRecipe,
   prevRecipe,
   nextRecipe,
   relatedRecipes,
 }: RecipeDetailViewProps) {
+  const router = useRouter();
+  const { requireUnlocked } = useEditAuth();
+  const [recipe, setRecipe] = useState<MergedRecipe>(initialRecipe);
+  const [editing, setEditing] = useState(false);
+  const [savedToast, setSavedToast] = useState<string | null>(null);
   const [multiplier, setMultiplier] = useState<number>(1);
+
+  useEffect(() => {
+    setRecipe(initialRecipe);
+  }, [initialRecipe]);
   const [checkedIngredients, setCheckedIngredients] = useState<
     Record<string, boolean>
   >({});
@@ -185,6 +198,15 @@ export function RecipeDetailView({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={() => requireUnlocked(() => setEditing(true))}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-navy-900 bg-navy-900 px-3.5 py-1.5 text-xs font-semibold text-saffron-400 shadow-xs transition hover:bg-navy-800"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            <span>Edit Recipe</span>
+          </button>
+
+          <button
+            type="button"
             onClick={toggleFavorite}
             className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
               isFavorite
@@ -243,6 +265,13 @@ export function RecipeDetailView({
         </div>
       </div>
 
+      {savedToast && (
+        <div className="no-print mb-4 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+          <Check className="h-4 w-4 text-emerald-600" />
+          <span>{savedToast}</span>
+        </div>
+      )}
+
       {/* Main Recipe Card */}
       <article className="print-clean-card overflow-hidden rounded-3xl border border-cream-200 bg-white shadow-sm">
         {/* Hero Dish Photo */}
@@ -252,14 +281,22 @@ export function RecipeDetailView({
             alt={recipe.title}
             fill
             priority
+            unoptimized={recipe.image.startsWith("http")}
             sizes="(max-width: 1024px) 100vw, 1024px"
             className="object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-navy-950/60 via-navy-950/10 to-transparent" />
           <div className="absolute bottom-4 left-5 right-5 flex flex-wrap items-end justify-between gap-2 sm:bottom-6 sm:left-8 sm:right-8">
-            <span className="rounded-full bg-navy-900/90 px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-saffron-400 backdrop-blur-sm">
-              {recipe.category}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="rounded-full bg-navy-900/90 px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-saffron-400 backdrop-blur-sm">
+                {recipe.category}
+              </span>
+              {recipe.isCustomized && (
+                <span className="no-print rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-navy-900 backdrop-blur-sm">
+                  {recipe.isCustomNew ? "Family Addition" : "Edited"}
+                </span>
+              )}
+            </div>
             {cookMode && (
               <span className="no-print rounded-full bg-saffron-400 px-3 py-1 text-xs font-bold text-navy-950 shadow">
                 Cook Mode Active · Screen Awake
@@ -597,6 +634,31 @@ export function RecipeDetailView({
             ))}
           </div>
         </section>
+      )}
+      {editing && (
+        <RecipeEditorModal
+          mode="edit"
+          recipe={recipe}
+          onClose={() => setEditing(false)}
+          onSaved={(updated) => {
+            setRecipe(updated);
+            setEditing(false);
+            setSavedToast("Recipe saved! Everyone in the family can now see your changes.");
+            setTimeout(() => setSavedToast(null), 4500);
+            router.refresh();
+          }}
+          onResetOrDeleted={(action) => {
+            setEditing(false);
+            if (action === "deleted") {
+              router.push("/");
+              router.refresh();
+            } else {
+              setSavedToast("Reverted to original cookbook recipe.");
+              setTimeout(() => setSavedToast(null), 4000);
+              router.refresh();
+            }
+          }}
+        />
       )}
     </main>
   );

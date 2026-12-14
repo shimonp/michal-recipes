@@ -2,21 +2,19 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
 import { RecipeDetailView } from "@/components/RecipeDetailView";
-import { RECIPES, getRecipeBySlug } from "@/data/recipes";
+import { getAllRecipes, getRecipe } from "@/lib/recipe-store";
+
+export const dynamic = "force-dynamic";
 
 interface RecipePageProps {
   params: Promise<{ slug: string }>;
-}
-
-export function generateStaticParams() {
-  return RECIPES.map((recipe) => ({ slug: recipe.slug }));
 }
 
 export async function generateMetadata({
   params,
 }: RecipePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const recipe = getRecipeBySlug(slug);
+  const recipe = await getRecipe(slug);
   if (!recipe) {
     return { title: "Recipe Not Found | The Stepanov's Home Recipes" };
   }
@@ -33,28 +31,32 @@ export async function generateMetadata({
 
 export default async function RecipePage({ params }: RecipePageProps) {
   const { slug } = await params;
-  const recipe = getRecipeBySlug(slug);
+  const allRecipes = await getAllRecipes();
+  const index = allRecipes.findIndex((r) => r.slug === slug);
+  const recipe = index >= 0 ? allRecipes[index] : undefined;
 
   if (!recipe) {
     notFound();
   }
 
-  const index = RECIPES.findIndex((r) => r.slug === slug);
-  const prevRecipe = index > 0 ? RECIPES[index - 1] : null;
-  const nextRecipe = index < RECIPES.length - 1 ? RECIPES[index + 1] : null;
+  const prevRecipe = index > 0 ? allRecipes[index - 1] : null;
+  const nextRecipe = index < allRecipes.length - 1 ? allRecipes[index + 1] : null;
 
-  const sameCategory = RECIPES.filter(
-    (r) => r.category === recipe.category && r.slug !== recipe.slug
-  ).slice(0, 3);
+  const sameCategory = allRecipes
+    .filter((r) => r.category === recipe.category && r.slug !== recipe.slug)
+    .slice(0, 3);
 
   const relatedRecipes =
     sameCategory.length > 0
       ? sameCategory
-      : RECIPES.filter((r) => r.slug !== recipe.slug).slice(0, 3);
+      : allRecipes.filter((r) => r.slug !== recipe.slug).slice(0, 3);
 
   return (
     <div className="min-h-screen bg-cream-50">
-      <Navbar currentSlug={recipe.slug} />
+      <Navbar
+        currentSlug={recipe.slug}
+        allSlugs={allRecipes.map((r) => r.slug)}
+      />
       <RecipeDetailView
         recipe={recipe}
         prevRecipe={prevRecipe}

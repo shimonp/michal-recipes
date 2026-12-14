@@ -6,7 +6,8 @@ export type Category =
   | "Dressings & Sauces"
   | "Soups"
   | "Mains"
-  | "Desserts";
+  | "Desserts"
+  | "Drinks";
 
 export interface IngredientGroup {
   title?: string;

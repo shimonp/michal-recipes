@@ -17,18 +17,21 @@ import {
   CATEGORIES,
   POPULAR_INGREDIENTS,
   type Category,
-  type Recipe,
 } from "@/data/recipes";
+import type { MergedRecipe } from "@/lib/recipe-store";
 
 interface CookbookBrowserProps {
-  recipes: Recipe[];
+  recipes: MergedRecipe[];
 }
 
 type SortOption = "book" | "quickest" | "az";
 
 const FAVORITES_KEY = "stepanov_recipes_favorites_v1";
 
-function findMatchingIngredient(recipe: Recipe, query: string): string | null {
+function findMatchingIngredient(
+  recipe: MergedRecipe,
+  query: string
+): string | null {
   const q = query.trim().toLowerCase();
   if (!q || q.length < 2) return null;
   if (recipe.title.toLowerCase().includes(q)) return null;
@@ -99,13 +102,18 @@ export function CookbookBrowser({ recipes }: CookbookBrowserProps) {
     });
   };
 
+  const visibleCategories = useMemo(() => {
+    const hasDrinks = recipes.some((r) => r.category === "Drinks");
+    return hasDrinks ? ([...CATEGORIES, "Drinks"] as Category[]) : CATEGORIES;
+  }, [recipes]);
+
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { All: recipes.length };
-    for (const cat of CATEGORIES) {
+    for (const cat of visibleCategories) {
       counts[cat] = recipes.filter((r) => r.category === cat).length;
     }
     return counts;
-  }, [recipes]);
+  }, [recipes, visibleCategories]);
 
   const filteredRecipes = useMemo(() => {
     const terms = query
@@ -298,7 +306,7 @@ export function CookbookBrowser({ recipes }: CookbookBrowserProps) {
               role="tablist"
               aria-label="Recipe categories"
             >
-              {(["All", ...CATEGORIES] as const).map((cat) => {
+              {(["All", ...visibleCategories] as const).map((cat) => {
                 const active = selectedCategory === cat;
                 return (
                   <button
@@ -460,6 +468,7 @@ export function CookbookBrowser({ recipes }: CookbookBrowserProps) {
                       src={recipe.image}
                       alt={recipe.title}
                       fill
+                      unoptimized={recipe.image.startsWith("http")}
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />

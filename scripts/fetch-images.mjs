@@ -6,15 +6,46 @@ const REPO_RAW =
   "https://raw.githubusercontent.com/shimonp/stepanov-recipes/main";
 const BASE_URL = `${REPO_RAW}/public/images/recipes`;
 
-const BOOK2_PATH = path.join(process.cwd(), "src", "data", "recipes-book2.ts");
-if (!fs.existsSync(BOOK2_PATH)) {
-  console.log("Fetching src/data/recipes-book2.ts for build...");
-  fs.mkdirSync(path.dirname(BOOK2_PATH), { recursive: true });
-  const res = await fetch(`${REPO_RAW}/src/data/recipes-book2.ts`);
-  if (!res.ok) {
-    throw new Error(`Failed to fetch recipes-book2.ts: ${res.status}`);
-  }
-  fs.writeFileSync(BOOK2_PATH, await res.text(), "utf8");
+const SOURCE_FILES = [
+  "src/app/globals.css",
+  "src/app/icon.svg",
+  "src/app/layout.tsx",
+  "src/app/not-found.tsx",
+  "src/app/page.tsx",
+  "src/app/recipes/[slug]/page.tsx",
+  "src/app/api/auth/route.ts",
+  "src/app/api/recipes/route.ts",
+  "src/app/api/recipes/[slug]/route.ts",
+  "src/app/api/upload/route.ts",
+  "src/components/CookbookBrowser.tsx",
+  "src/components/EditAuthContext.tsx",
+  "src/components/Navbar.tsx",
+  "src/components/RecipeDetailView.tsx",
+  "src/components/RecipeEditorModal.tsx",
+  "src/data/recipes.ts",
+  "src/data/recipes-book2.ts",
+  "src/lib/auth.ts",
+  "src/lib/recipe-store.ts",
+  "src/lib/scale.ts",
+];
+
+const missingSources = SOURCE_FILES.filter(
+  (rel) => !fs.existsSync(path.join(process.cwd(), rel))
+);
+if (missingSources.length > 0) {
+  console.log(`Fetching ${missingSources.length} source file(s) for build...`);
+  await Promise.all(
+    missingSources.map(async (rel) => {
+      const dest = path.join(process.cwd(), rel);
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      const res = await fetch(`${REPO_RAW}/${rel}`);
+      if (!res.ok) {
+        throw new Error(`Failed to fetch ${rel}: ${res.status}`);
+      }
+      fs.writeFileSync(dest, await res.text(), "utf8");
+    })
+  );
+  console.log(`Fetched ${missingSources.length} source file(s) successfully.`);
 }
 
 const FILES = [

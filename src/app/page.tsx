@@ -1,12 +1,15 @@
 import { Navbar } from "@/components/Navbar";
 import { CookbookBrowser } from "@/components/CookbookBrowser";
-import { RECIPES } from "@/data/recipes";
+import { getAllRecipes } from "@/lib/recipe-store";
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const recipes = await getAllRecipes();
   return (
     <div className="min-h-screen bg-cream-50">
-      <Navbar />
-      <CookbookBrowser recipes={RECIPES} />
+      <Navbar allSlugs={recipes.map((r) => r.slug)} />
+      <CookbookBrowser recipes={recipes} />
     </div>
   );
 }

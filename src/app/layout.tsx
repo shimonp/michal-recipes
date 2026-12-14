@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
+import { EditAuthProvider } from "@/components/EditAuthContext";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -41,7 +42,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${cormorant.variable} ${jakarta.variable}`}>
       <body className="min-h-screen bg-cream-50 text-[#1F2630] antialiased selection:bg-saffron-400/40 selection:text-navy-950">
-        {children}
+        <EditAuthProvider>{children}</EditAuthProvider>
       </body>
     </html>
   );
