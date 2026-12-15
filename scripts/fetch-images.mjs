@@ -3,7 +3,7 @@ import path from "node:path";
 
 const IMAGES_DIR = path.join(process.cwd(), "public", "images", "recipes");
 const REPO_RAW =
-  "https://raw.githubusercontent.com/shimonp/stepanov-recipes/main";
+  "https://raw.githubusercontent.com/shimonp/michal-recipes/main";
 const BASE_URL = `${REPO_RAW}/public/images/recipes`;
 
 const SOURCE_FILES = [

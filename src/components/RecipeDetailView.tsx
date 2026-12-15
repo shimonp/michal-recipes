@@ -31,7 +31,7 @@ interface RecipeDetailViewProps {
   relatedRecipes: MergedRecipe[];
 }
 
-const FAVORITES_KEY = "stepanov_recipes_favorites_v1";
+const FAVORITES_KEY = "michal_recipes_favorites_v1";
 const MULTIPLIERS = [0.5, 1, 2, 3] as const;
 
 export function RecipeDetailView({

@@ -10,7 +10,7 @@ export default function SignInPage() {
       <main className="mx-auto flex max-w-lg flex-col items-center px-4 py-12 sm:py-16">
         <div className="mb-6 text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-saffron-600">
-            The Stepanov&apos;s Family Cookbook
+            The Michal&apos;s Family Cookbook
           </p>
           <h1 className="mt-1 font-serif text-3xl font-semibold text-navy-950 sm:text-4xl">
             Sign In

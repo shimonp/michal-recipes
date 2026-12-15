@@ -16,13 +16,13 @@ export async function generateMetadata({
   const { slug } = await params;
   const recipe = await getRecipe(slug);
   if (!recipe) {
-    return { title: "Recipe Not Found | The Stepanov's Home Recipes" };
+    return { title: "Recipe Not Found | The Michal's Home Recipes" };
   }
   return {
-    title: `${recipe.title} | The Stepanov's Home Recipes`,
+    title: `${recipe.title} | The Michal's Home Recipes`,
     description: recipe.description,
     openGraph: {
-      title: `${recipe.title} — The Stepanov's Home Recipes`,
+      title: `${recipe.title} — The Michal's Home Recipes`,
       description: recipe.description,
       images: [recipe.image],
     },

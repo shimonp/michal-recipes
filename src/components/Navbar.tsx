@@ -56,7 +56,7 @@ export function Navbar({ currentSlug, allSlugs }: NavbarProps) {
             </span>
             <div className="leading-tight">
               <span className="block font-serif text-lg font-semibold tracking-wide text-white sm:text-xl">
-                The Stepanov&apos;s
+                The Michal&apos;s
               </span>
               <span className="block text-[10px] font-medium uppercase tracking-[0.22em] text-saffron-400/90">
                 Family Recipes · Est. 2017

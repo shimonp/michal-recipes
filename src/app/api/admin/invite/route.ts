@@ -48,7 +48,7 @@ export async function POST(request: Request) {
       request.headers.get("origin") ||
       (process.env.VERCEL_PROJECT_PRODUCTION_URL
         ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-        : "https://stepanov-recipes.vercel.app");
+        : "https://michal-recipes.vercel.app");
 
     let clerkInvitationId: string | undefined;
     let emailSent = false;

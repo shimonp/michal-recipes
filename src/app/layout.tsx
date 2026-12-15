@@ -9,11 +9,11 @@ export const metadata: Metadata = {
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
       : "http://localhost:3000"
   ),
-  title: "The Stepanov's Home Recipes | Family Cookbook Est. 2017",
+  title: "The Michal's Home Recipes | Family Cookbook Est. 2017",
   description:
-    "Searchable family recipe book featuring The Stepanov's favorite appetizers, salads, soups, dressings, mains, and desserts—with interactive ingredient checklists, serving scaler, and cook mode.",
+    "Searchable family recipe book featuring The Michal's favorite appetizers, salads, soups, dressings, mains, and desserts—with interactive ingredient checklists, serving scaler, and cook mode.",
   openGraph: {
-    title: "The Stepanov's Home Recipes",
+    title: "The Michal's Home Recipes",
     description:
       "Our Family Recipes (Est. 2017) — Easy-to-use, searchable digital cookbook with 110 family recipes.",
     type: "website",

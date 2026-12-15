@@ -26,7 +26,7 @@ interface CookbookBrowserProps {
 
 type SortOption = "book" | "quickest" | "az";
 
-const FAVORITES_KEY = "stepanov_recipes_favorites_v1";
+const FAVORITES_KEY = "michal_recipes_favorites_v1";
 
 function findMatchingIngredient(
   recipe: MergedRecipe,
@@ -226,7 +226,7 @@ export function CookbookBrowser({ recipes }: CookbookBrowserProps) {
             </div>
 
             <h1 className="font-serif text-4xl font-semibold tracking-tight text-white sm:text-5xl md:text-6xl">
-              The Stepanov&apos;s Home Recipes
+              The Michal&apos;s Home Recipes
             </h1>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
               Browse {recipes.length} family favorites from our kitchen—search
@@ -542,12 +542,12 @@ export function CookbookBrowser({ recipes }: CookbookBrowserProps) {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-center sm:flex-row sm:px-6 sm:text-left">
           <div>
             <p className="font-serif text-xl font-semibold text-white">
-              The Stepanov&apos;s Home Recipes
+              The Michal&apos;s Home Recipes
             </p>
             <p className="mt-1 text-xs text-white/60">
               Digitized from{" "}
               <span className="text-saffron-400">
-                The Stepanov&apos;s Family Recipe Books (Est. 2017)
+                The Michal&apos;s Family Recipe Books (Est. 2017)
               </span>{" "}
               · {recipes.length} family recipes across 6 chapters.
             </p>

@@ -13,7 +13,7 @@ export default function NotFound() {
           Recipe Not Found
         </h1>
         <p className="mt-3 text-sm text-navy-700/80">
-          We couldn&apos;t find that recipe in The Stepanov&apos;s Family
+          We couldn&apos;t find that recipe in The Michal&apos;s Family
           Cookbook.
         </p>
         <Link
