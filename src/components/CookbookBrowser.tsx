@@ -552,9 +552,23 @@ export function CookbookBrowser({ recipes }: CookbookBrowserProps) {
               · {recipes.length} family recipes across 6 chapters.
             </p>
           </div>
-          <p className="text-xs text-white/50">
-            Tip: Press <kbd className="rounded bg-white/10 px-1.5 py-0.5 text-white">/</kbd> anywhere on the home page to jump to search.
-          </p>
+          <div className="flex flex-col items-center gap-1.5 text-xs sm:items-end">
+            <p className="text-white/70">
+              Looking for more inspiration? Try{" "}
+              <a
+                href="https://smart-recipe-generator.vercel.app/Home"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-saffron-400 underline decoration-saffron-400/50 underline-offset-4 transition hover:text-white hover:decoration-white"
+              >
+                Smart Recipe Generator
+              </a>
+              .
+            </p>
+            <p className="text-white/50">
+              Tip: Press <kbd className="rounded bg-white/10 px-1.5 py-0.5 text-white">/</kbd> anywhere on the home page to jump to search.
+            </p>
+          </div>
         </div>
       </footer>
     </div>
