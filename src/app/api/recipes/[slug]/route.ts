@@ -1,7 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { CATEGORIES, type Category } from "@/data/recipes";
-import { isEditUnlocked } from "@/lib/auth";
+import { getCurrentUserSession } from "@/lib/auth";
 import {
   getRecipe,
   resetOrDeleteRecipe,
@@ -25,10 +25,20 @@ export async function GET(_request: Request, { params }: RouteContext) {
 }
 
 export async function PUT(request: Request, { params }: RouteContext) {
-  if (!(await isEditUnlocked())) {
+  const session = await getCurrentUserSession();
+  if (!session.signedIn) {
     return NextResponse.json(
-      { error: "Please unlock editing with the family passcode first." },
+      { error: "Please sign in first." },
       { status: 401 }
+    );
+  }
+  if (!session.canEdit) {
+    return NextResponse.json(
+      {
+        error:
+          "You don't have permission to edit recipes. Ask the admin to grant you editor access.",
+      },
+      { status: 403 }
     );
   }
 
@@ -105,7 +115,7 @@ export async function PUT(request: Request, { params }: RouteContext) {
         : [],
     };
 
-    const recipe = await saveUpdatedRecipe(slug, payload);
+    const recipe = await saveUpdatedRecipe(slug, payload, session.email);
     revalidatePath("/");
     revalidatePath(`/recipes/${slug}`);
     return NextResponse.json({ recipe });
@@ -119,10 +129,17 @@ export async function PUT(request: Request, { params }: RouteContext) {
 }
 
 export async function DELETE(request: Request, { params }: RouteContext) {
-  if (!(await isEditUnlocked())) {
+  const session = await getCurrentUserSession();
+  if (!session.signedIn) {
     return NextResponse.json(
-      { error: "Please unlock editing with the family passcode first." },
+      { error: "Please sign in first." },
       { status: 401 }
+    );
+  }
+  if (!session.canEdit) {
+    return NextResponse.json(
+      { error: "Only approved editors or the admin can reset or delete recipes." },
+      { status: 403 }
     );
   }
 

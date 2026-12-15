@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { put } from "@vercel/blob";
 import { NextResponse } from "next/server";
-import { isEditUnlocked } from "@/lib/auth";
+import { getCurrentUserSession } from "@/lib/auth";
 
 const MAX_BYTES = 6 * 1024 * 1024; // 6 MB
 const ALLOWED_TYPES: Record<string, string> = {
@@ -13,9 +13,10 @@ const ALLOWED_TYPES: Record<string, string> = {
 };
 
 export async function POST(request: Request) {
-  if (!(await isEditUnlocked())) {
+  const session = await getCurrentUserSession();
+  if (!session.canAdd) {
     return NextResponse.json(
-      { error: "Please unlock editing with the family passcode first." },
+      { error: "Please sign in to upload recipe photos." },
       { status: 401 }
     );
   }

@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import type { MergedRecipe } from "@/lib/recipe-store";
 import { scaleIngredient } from "@/lib/scale";
-import { useEditAuth } from "@/components/EditAuthContext";
+import { useAppSession } from "@/components/AppSessionContext";
 import { RecipeEditorModal } from "@/components/RecipeEditorModal";
 
 interface RecipeDetailViewProps {
@@ -41,7 +41,7 @@ export function RecipeDetailView({
   relatedRecipes,
 }: RecipeDetailViewProps) {
   const router = useRouter();
-  const { requireUnlocked } = useEditAuth();
+  const { canEdit } = useAppSession();
   const [recipe, setRecipe] = useState<MergedRecipe>(initialRecipe);
   const [editing, setEditing] = useState(false);
   const [savedToast, setSavedToast] = useState<string | null>(null);
@@ -196,14 +196,16 @@ export function RecipeDetailView({
         </Link>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => requireUnlocked(() => setEditing(true))}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-navy-900 bg-navy-900 px-3.5 py-1.5 text-xs font-semibold text-saffron-400 shadow-xs transition hover:bg-navy-800"
-          >
-            <Pencil className="h-3.5 w-3.5" />
-            <span>Edit Recipe</span>
-          </button>
+          {canEdit && (
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-navy-900 bg-navy-900 px-3.5 py-1.5 text-xs font-semibold text-saffron-400 shadow-xs transition hover:bg-navy-800"
+            >
+              <Pencil className="h-3.5 w-3.5" />
+              <span>Edit Recipe</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -345,8 +347,8 @@ export function RecipeDetailView({
             </div>
           </div>
 
-          {/* Tags */}
-          <div className="no-print mt-4 flex flex-wrap gap-1.5">
+          {/* Tags & Attribution */}
+          <div className="no-print mt-4 flex flex-wrap items-center gap-1.5">
             {recipe.tags.map((tag) => (
               <span
                 key={tag}
@@ -355,6 +357,16 @@ export function RecipeDetailView({
                 {tag}
               </span>
             ))}
+            {recipe.createdBy && (
+              <span className="ml-auto text-xs text-navy-700/65">
+                Added by <span className="font-medium text-navy-900">{recipe.createdBy}</span>
+              </span>
+            )}
+            {!recipe.createdBy && recipe.updatedBy && (
+              <span className="ml-auto text-xs text-navy-700/65">
+                Edited by <span className="font-medium text-navy-900">{recipe.updatedBy}</span>
+              </span>
+            )}
           </div>
         </div>
 

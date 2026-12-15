@@ -1,21 +1,7 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
-import { EditAuthProvider } from "@/components/EditAuthContext";
+import { ClerkProvider } from "@clerk/nextjs";
+import { AppSessionProvider } from "@/components/AppSessionContext";
 import "./globals.css";
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -25,11 +11,11 @@ export const metadata: Metadata = {
   ),
   title: "The Stepanov's Home Recipes | Family Cookbook Est. 2017",
   description:
-    "Searchable family recipe book featuring The Stepanov's favorite appetizers, salads, mains, and desserts—with interactive ingredient checklists, serving scaler, and cook mode.",
+    "Searchable family recipe book featuring The Stepanov's favorite appetizers, salads, soups, dressings, mains, and desserts—with interactive ingredient checklists, serving scaler, and cook mode.",
   openGraph: {
     title: "The Stepanov's Home Recipes",
     description:
-      "Our Family Recipes (Est. 2017) — Easy-to-use, searchable digital cookbook.",
+      "Our Family Recipes (Est. 2017) — Easy-to-use, searchable digital cookbook with 110 family recipes.",
     type: "website",
   },
 };
@@ -40,10 +26,34 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${jakarta.variable}`}>
-      <body className="min-h-screen bg-cream-50 text-[#1F2630] antialiased selection:bg-saffron-400/40 selection:text-navy-950">
-        <EditAuthProvider>{children}</EditAuthProvider>
-      </body>
-    </html>
+    <ClerkProvider
+      afterSignOutUrl="/"
+      appearance={{
+        variables: {
+          colorPrimary: "#223042",
+          colorForeground: "#1F2630",
+          colorBackground: "#FFFFFF",
+          borderRadius: "0.75rem",
+        },
+      }}
+    >
+      <html lang="en">
+        <head>
+          <link rel="preconnect" href="https://fonts.googleapis.com" />
+          <link
+            rel="preconnect"
+            href="https://fonts.gstatic.com"
+            crossOrigin="anonymous"
+          />
+          <link
+            href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+          />
+        </head>
+        <body className="min-h-screen bg-cream-50 text-[#1F2630] antialiased selection:bg-saffron-400/40 selection:text-navy-950">
+          <AppSessionProvider>{children}</AppSessionProvider>
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }

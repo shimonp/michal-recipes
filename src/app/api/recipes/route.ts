@@ -1,7 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { CATEGORIES, type Category } from "@/data/recipes";
-import { isEditUnlocked } from "@/lib/auth";
+import { getCurrentUserSession } from "@/lib/auth";
 import {
   createNewRecipe,
   getAllRecipes,
@@ -82,9 +82,10 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  if (!(await isEditUnlocked())) {
+  const session = await getCurrentUserSession();
+  if (!session.canAdd) {
     return NextResponse.json(
-      { error: "Please unlock editing with the family passcode first." },
+      { error: "Please sign in to add a new recipe." },
       { status: 401 }
     );
   }
@@ -96,7 +97,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: error ?? "Invalid recipe." }, { status: 400 });
     }
 
-    const recipe = await createNewRecipe(data);
+    const recipe = await createNewRecipe(data, session.email);
     revalidatePath("/");
     revalidatePath(`/recipes/${recipe.slug}`);
     return NextResponse.json({ recipe }, { status: 201 });

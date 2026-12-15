@@ -15,6 +15,8 @@ export interface RecipeStoreData {
 export interface MergedRecipe extends Recipe {
   isCustomized?: boolean;
   isCustomNew?: boolean;
+  createdBy?: string;
+  updatedBy?: string;
 }
 
 const EMPTY_STORE: RecipeStoreData = {
@@ -233,18 +235,25 @@ function normalizeRecipe(
 
 export async function saveUpdatedRecipe(
   slug: string,
-  payload: RecipePayload
+  payload: RecipePayload,
+  actorEmail?: string | null
 ): Promise<MergedRecipe> {
   const store = await readStore();
   const existingBase = BASE_RECIPES.find((r) => r.slug === slug);
-  const existingOverride = store.overrides[slug];
+  const existingOverride = store.overrides[slug] as MergedRecipe | undefined;
   const existing = existingOverride ?? existingBase;
 
   if (!existing) {
     throw new Error("Recipe not found");
   }
 
-  const updated = normalizeRecipe(slug, existing.bookOrder, payload, existing);
+  const updated: MergedRecipe = {
+    ...normalizeRecipe(slug, existing.bookOrder, payload, existing),
+    ...(existingOverride?.createdBy
+      ? { createdBy: existingOverride.createdBy }
+      : {}),
+    ...(actorEmail ? { updatedBy: actorEmail } : {}),
+  };
   store.overrides[slug] = updated;
   store.deletedSlugs = store.deletedSlugs.filter((s) => s !== slug);
 
@@ -258,7 +267,8 @@ export async function saveUpdatedRecipe(
 }
 
 export async function createNewRecipe(
-  payload: RecipePayload
+  payload: RecipePayload,
+  actorEmail?: string | null
 ): Promise<MergedRecipe> {
   const store = await readStore();
   const all = await getAllRecipes();
@@ -274,7 +284,10 @@ export async function createNewRecipe(
   }
 
   const maxOrder = all.reduce((max, r) => Math.max(max, r.bookOrder), 110);
-  const created = normalizeRecipe(slug, maxOrder + 1, payload);
+  const created: MergedRecipe = {
+    ...normalizeRecipe(slug, maxOrder + 1, payload),
+    ...(actorEmail ? { createdBy: actorEmail, updatedBy: actorEmail } : {}),
+  };
 
   store.overrides[slug] = created;
   store.deletedSlugs = store.deletedSlugs.filter((s) => s !== slug);
