@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "The Michal's Home Recipes",
     description:
-      "Our Family Recipes (Est. 2017) — Easy-to-use, searchable digital cookbook with 110 family recipes.",
+      "Our Family Recipes (Est. 2017) — Easy-to-use, searchable digital cookbook with 130 family recipes.",
     type: "website",
   },
 };

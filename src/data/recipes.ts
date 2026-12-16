@@ -1,4 +1,5 @@
 import { BOOK2_RECIPES } from "./recipes-book2";
+import { SKYLIMIT_RECIPES } from "./recipes-skylimit";
 
 export type Category =
   | "Appetizers"
@@ -819,7 +820,11 @@ const BOOK1_RECIPES: Recipe[] = [
   },
 ];
 
-export const RECIPES: Recipe[] = [...BOOK1_RECIPES, ...BOOK2_RECIPES];
+export const RECIPES: Recipe[] = [
+  ...BOOK1_RECIPES,
+  ...BOOK2_RECIPES,
+  ...SKYLIMIT_RECIPES,
+];
 
 export function getRecipeBySlug(slug: string): Recipe | undefined {
   return RECIPES.find((r) => r.slug === slug);
